@@ -12,6 +12,8 @@ import LateNotice from '../../components/LateNotice';
 import StatusPill from '../../components/StatusPill';
 import Loading from '../../components/Loading';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import ReminderSwitch from '../../components/ReminderSwitch';
+import { useReservation } from '../../context/ReservationContext';
 import useLoad from '../../hooks/useLoad';
 import api from '../../api';
 import { RULES } from '../../config';
@@ -26,7 +28,12 @@ export default function ReservationDetailScreen({ navigation, route }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
-  const { data, loading, error, reload } = useLoad(() => api.getReservation(id), [id]);
+  const { updateFromReservation } = useReservation();
+  const { data, loading, error, reload } = useLoad(async () => {
+    const res = await api.getReservation(id);
+    updateFromReservation(res.reservation); // keeps Home, My QR and History in sync (e.g. after cancelling)
+    return res;
+  }, [id]);
   const r = data?.reservation;
   const f = r ? feesFor(r) : null;
 
@@ -107,12 +114,14 @@ export default function ReservationDetailScreen({ navigation, route }) {
               <Notice kind="warning" style={styles.gap}>
                 Store your helmet before {formatTime(r.arrive_by)}, or the reservation expires and counts as missed.
               </Notice>
+              <ReminderSwitch style={styles.gap} />
               <Button title="Show my IN QR" icon="qr-code-outline" onPress={goQr} style={styles.gap} />
               <Button title="Cancel reservation" variant="ghost" onPress={() => setConfirm(true)} />
             </>
           ) : r.status === 'stored' ? (
             <>
               <LateNotice reservation={r} style={styles.gap} />
+              <ReminderSwitch style={styles.gap} />
               <Button title="Show my OUT QR" icon="qr-code-outline" onPress={goQr} style={styles.gap} />
             </>
           ) : (

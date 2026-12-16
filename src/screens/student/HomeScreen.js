@@ -10,6 +10,7 @@ import StatusPill from '../../components/StatusPill';
 import Loading from '../../components/Loading';
 import SectionTitle from '../../components/SectionTitle';
 import { useAuth } from '../../context/AuthContext';
+import { useReservation } from '../../context/ReservationContext';
 import useLoad from '../../hooks/useLoad';
 import api from '../../api';
 import { RULES } from '../../config';
@@ -33,14 +34,15 @@ const ACTIONS = [
 
 export default function HomeScreen({ navigation }) {
   const { user, setUser } = useAuth();
+  const { active, setActive } = useReservation(); // shared with My QR, Reserve and History
   const { data, loading, error, reload, refreshing, refresh } = useLoad(async () => {
     const res = await api.getHome();
     setUser(res.user); // keep no-show count and block up to date
+    setActive(res.active_reservation);
     return res;
   });
 
   const firstName = user.name.split(' ')[0];
-  const active = data?.active_reservation;
   const blocked = user.blocked_until && new Date(user.blocked_until) > new Date();
 
   return (

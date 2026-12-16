@@ -7,14 +7,17 @@ import StatusPill from '../../components/StatusPill';
 import Loading from '../../components/Loading';
 import EmptyState from '../../components/EmptyState';
 import useLoad from '../../hooks/useLoad';
+import { useReservation } from '../../context/ReservationContext';
 import api from '../../api';
 import { formatDay, formatTime, plural } from '../../utils/format';
 import { feesFor, peso } from '../../utils/pricing';
 import { colors, radius } from '../../theme';
 
 export default function HistoryScreen({ navigation }) {
+  const { active } = useReservation();
   const { data, loading, error, reload, refreshing, refresh } = useLoad(() => api.getHistory());
-  const list = data?.reservations || [];
+  // Use the shared copy of the active reservation so its status matches Home and My QR
+  const list = (data?.reservations || []).map((r) => (active && r.id === active.id ? active : r));
   const done = list.filter((r) => r.status === 'completed').length;
 
   const header = (

@@ -11,6 +11,8 @@ import QrCard from '../../components/QrCard';
 import Loading from '../../components/Loading';
 import EmptyState from '../../components/EmptyState';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import ReminderSwitch from '../../components/ReminderSwitch';
+import { useReservation } from '../../context/ReservationContext';
 import useLoad from '../../hooks/useLoad';
 import api from '../../api';
 import { RULES } from '../../config';
@@ -23,12 +25,16 @@ export default function MyQrScreen({ navigation }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
-  const { data, loading, error, reload, refreshing, refresh } = useLoad(() => api.getMyQr());
+  const { active: r, setActive } = useReservation(); // the reservation is shared; only the QR codes stay on this screen
+  const { data, loading, error, reload, refreshing, refresh } = useLoad(async () => {
+    const res = await api.getMyQr();
+    setActive(res.reservation);
+    return res;
+  });
 
-  const r = data?.reservation;
   const showing = r?.status === 'reserved' ? 'in' : 'out';
   const qr = data ? data[showing] : null;
-    // After closing time the cabinet will not open, so do not show the OUT QR until it reopens
+  // After closing time the cabinet will not open, so do not show the OUT QR until it reopens
   const closedNow = showing === 'out' && !isOpenNow();
 
   // While the IN QR is showing, check every 5 seconds so the OUT QR appears by itself
@@ -102,6 +108,8 @@ export default function MyQrScreen({ navigation }) {
           </Card>
 
           <LateNotice reservation={r} style={styles.gap} />
+
+          <ReminderSwitch style={styles.gap} />
 
           {showing === 'in' ? (
             <Notice kind="info" style={styles.gap}>Your OUT QR will show here after your helmet is stored.</Notice>
