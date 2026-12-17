@@ -1,8 +1,11 @@
+
 // Buttons from the Figma design: primary (red), secondary (grey), ghost (text only)
+/** @typedef {import('../types/components').ButtonProps} ButtonProps */
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../theme';
 
+/** @param {ButtonProps} props */
 export default function Button({ title, onPress, variant = 'primary', loading = false, disabled = false, icon, style }) {
   const isPrimary = variant === 'primary';
   const isGhost = variant === 'ghost';

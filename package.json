@@ -7,6 +7,7 @@
     "@react-navigation/bottom-tabs": "^7.21.0",
     "@react-navigation/native": "^7.5.1",
     "@react-navigation/native-stack": "^7.21.0",
+    "@types/react": "~19.3.0",
     "expo": "~58.0.25",
     "expo-font": "~58.0.12",
     "expo-notifications": "~58.1.11",
@@ -17,13 +18,15 @@
     "react-native-qrcode-svg": "^6.3.26",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",
-    "react-native-svg": "15.16.0"
+    "react-native-svg": "15.16.0",
+    "typescript": "~6.0.3"
   },
-  "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
-  },
+"scripts": {
+  "start": "expo start",
+  "android": "expo start --android",
+  "ios": "expo start --ios",
+  "web": "expo start --web",
+  "type-check": "tsc --noEmit"
+},
   "private": true
 }

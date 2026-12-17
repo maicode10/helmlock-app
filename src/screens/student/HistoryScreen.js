@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Backdrop from '../../components/Backdrop';
@@ -17,8 +18,15 @@ export default function HistoryScreen({ navigation }) {
   const { active } = useReservation();
   const { data, loading, error, reload, refreshing, refresh } = useLoad(() => api.getHistory());
   // Use the shared copy of the active reservation so its status matches Home and My QR
-  const list = (data?.reservations || []).map((r) => (active && r.id === active.id ? active : r));
-  const done = list.filter((r) => r.status === 'completed').length;
+const list = useMemo(
+  () => (data?.reservations || []).map((r) => (active && r.id === active.id ? active : r)),
+  [data?.reservations, active]
+);
+
+const done = useMemo(
+  () => list.filter((r) => r.status === 'completed').length,
+  [list]
+);
 
   const header = (
     <ScreenHeader title="History" subtitle={list.length ? `${plural(list.length, 'reservation')} · ${done} completed` : 'Your past reservations'} right="flag-outline" rightLabel="Report a problem" onRightPress={() => navigation.navigate('Report')} />
