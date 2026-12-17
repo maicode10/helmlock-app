@@ -71,7 +71,10 @@ export default function AdminReservationsScreen() {
                 <Text style={styles.small}>{r.user.email}</Text>
                 <Text style={styles.small}>
                   {formatDay(r.start_time)} · {formatTime(r.start_time)} – {formatTime(r.end_time)}
-                  {r.status === 'completed' ? ` · ${peso(feesFor(r).total)}${feesFor(r).late_fee ? ' (late)' : ''}` : ''}
+                  {r.status === 'completed' ? (() => {
+  const fees = feesFor(r);
+  return ` · ${peso(fees.total)}${fees.late_fee ? ' (late)' : ''}`;
+})() : ''}
                 </Text>
               </View>
               <StatusPill status={r.is_late ? 'late' : r.status} />
