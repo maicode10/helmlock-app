@@ -1,0 +1,28 @@
+# Project Technical Decisions — HelmLock
+
+## 1. Real Backend Connection & Secure Token Storage
+- **Decision:** Connected the Expo app (`USE_FAKE_API = false`) to the live Node.js + Express backend hosted on Render (`https://helmlock-server.onrender.com`) and persisted login tokens on-device using `expo-secure-store` instead of hard-coding credentials or using unencrypted storage.
+- **Reason:** Protects user sessions across app restarts, enforces HTTPS for installed Android APKs, and keeps sensitive server secrets out of the mobile repository.
+
+## 2. Synchronized ESP32 & Server Pricing Rules (`pricing.js` & `lateRules.js`)
+- **Decision:** Centralized locker rules (`7:00 AM – 9:00 PM` operating hours, `₱5` drop-off fee, `₱5/hr` retrieval fee, `15-minute` free grace period, `+₱5/hr` late fee, and `₱50` maximum cap / flat overnight fee) and isolated late constants into `src/utils/lateRules.js` with zero imports.
+- **Reason:** Ensures mobile quotes match backend and ESP32 coin-acceptor calculations while avoiding circular-import issues across screens and components.
+
+## 3. Shared Reservation Context & Local Notification Reminders
+- **Decision:** Shared active reservation state via `ReservationContext` across Home, Reserve, My QR, and History, and used `expo-notifications` (`src/services/reminders.js`) with explicit runtime permission checks.
+- **Reason:** Guarantees consistent reservation data across tabs and degrades gracefully if the user denies notification permissions.
+
+## 4. Incremental TypeScript Configuration (`src/types/`)
+- **Decision:** Added `tsconfig.json` and `npm run type-check` (`tsc --noEmit`) targeting core domain models, API responses, component props, and navigation parameters (`src/types/models.ts`, `api.ts`, `components.ts`, `navigation.ts`) without rewriting working `.js` screens all at once.
+- **Reason:** Introduces static type safety on critical data contracts while avoiding merge conflicts across team branches.
+
+## 5. List Performance Optimization
+- **Decision:** Optimized reservation history and admin list rendering to minimize unnecessary item re-renders when browsing large reservation logs.
+- **Reason:** Keeps scrolling smooth on mid-range Android devices.
+
+## 6. Automated Testing Strategy (`jest-expo` + React Native Testing Library)
+- **Decision:** Configured `jest-expo` (`@react-native/jest-preset`) and `@testing-library/react-native` (`npm test`) covering three levels:
+  1. **Unit functions (`__test__/pricing.test.js`):** Quotes, partial-hour rounding, 15-minute grace period, hourly late fees, `₱50` cap/overnight fee, and opening-hours checks.
+  2. **UI component (`__test__/LateNotice.test.js`):** Conditional grace-period countdown warnings vs. late-fee and overnight danger notices.
+  3. **Screen flows (`__test__/LoginAndReserve.test.js`):** Empty/invalid login error handling on `LoginScreen` and closed-hours, single-active-reservation, and locker-conflict validation on `ReserveScreen`.
+- **Reason:** Verifies core financial rules, reservation constraints, and authentication error handling automatically before building the final APK.
