@@ -11,6 +11,7 @@ import Loading from '../../components/Loading';
 import EmptyState from '../../components/EmptyState';
 import SectionTitle from '../../components/SectionTitle';
 import { useAuth } from '../../context/AuthContext';
+import { useReservation } from '../../context/ReservationContext';
 import useLoad from '../../hooks/useLoad';
 import api from '../../api';
 import { RULES } from '../../config';
@@ -51,6 +52,7 @@ function startFor(minutes) {
 
 export default function ReserveScreen({ navigation }) {
   const { user } = useAuth();
+  const { active, setActive } = useReservation(); // shared with Home, My QR and History
   const [mode, setMode] = useState('now'); // 'now' or 'later'
   const [laterIndex, setLaterIndex] = useState(0);
   const [hours, setHours] = useState(3);
@@ -60,7 +62,8 @@ export default function ReserveScreen({ navigation }) {
 
   const { data, loading, error: loadError, reload, refreshing, refresh } = useLoad(async () => {
     const [home, lockers] = await Promise.all([api.getHome(), api.getLockers()]);
-    return { active: home.active_reservation, lockers: lockers.lockers };
+    setActive(home.active_reservation);
+    return { lockers: lockers.lockers };
   });
 
   const nowStart = useMemo(() => startFor(0), [data]);
@@ -117,6 +120,7 @@ export default function ReserveScreen({ navigation }) {
     try {
       const res = await api.createReservation({ locker_id: lockerId, start_time: toHHmm(start), end_time: toHHmm(end) });
       setLockerId(null);
+      setActive(res.reservation); // Home, My QR and History see it right away
       navigation.navigate('ReservationDetail', { id: res.reservation.id, justReserved: true });
     } catch (e) {
       setError(Object.values(e.errors || {})[0]?.[0] || e.message);
@@ -129,11 +133,11 @@ export default function ReserveScreen({ navigation }) {
   if (loadError) return <Screen><ScreenHeader title="Reserve a Locker" /><Loading error={loadError} onRetry={reload} /></Screen>;
 
   // Already has a reservation
-  if (data.active) {
+  if (active) {
     return (
       <Screen>
         <ScreenHeader title="Reserve a Locker" />
-        <EmptyState icon="checkmark-circle-outline" title="You already have a reservation" text={`Locker ${data.active.locker.number}, ${formatTime(data.active.start_time)} to ${formatTime(data.active.end_time)}. You can only have one at a time.`} actionTitle="View my reservation" onAction={() => navigation.navigate('ReservationDetail', { id: data.active.id })} />
+        <EmptyState icon="checkmark-circle-outline" title="You already have a reservation" text={`Locker ${active.locker.number}, ${formatTime(active.start_time)} to ${formatTime(active.end_time)}. You can only have one at a time.`} actionTitle="View my reservation" onAction={() => navigation.navigate('ReservationDetail', { id: active.id })} />
       </Screen>
     );
   }
