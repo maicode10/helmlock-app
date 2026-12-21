@@ -6,7 +6,9 @@ HelmLock is a React Native (Expo) mobile application that allows students to res
 - **Mobile Framework:** React Native (Expo)
 - **Language:** JavaScript & TypeScript
 - **Navigation:** React Navigation
-- **Backend / Database:** [Insert Supabase / Firebase / Node + PostgreSQL used in Turn 1]
+- **Backend / Database:** Node.js + Express server on Render, Neon PostgreSQL database (`helmlock-server`, see `API_CONTRACT.md`)
+- **Device feature:** Local notifications (`expo-notifications`) for store and pick-up reminders
+- **Hardware:** ESP32 smart locker (QR scanner, ₱5 coin slot, servo lock) that talks to the same server
 - **Testing:** Jest (`jest-expo`) & React Native Testing Library
 - **Build Tool:** Expo Application Services (EAS Build)
 
@@ -28,41 +30,68 @@ HelmLock is a React Native (Expo) mobile application that allows students to res
    npm install
    ```
 3. **Configure environment variables**
-   - Copy `.env.example` to `.env` and fill in the required backend URL/keys (never commit `.env`).
+   - Copy `.env.example` to `.env` and set `EXPO_PUBLIC_ADMIN_QR` (ask the team leader; never commit `.env`). See `SECURITY.md`.
+   - The server address is in `src/config.js` (`API_URL`).
 4. **Run the app**
    ```bash
    npx expo start
    ```
+   **Demo accounts:** ask the team for the demo student and admin accounts. Don't put real passwords in this file.
 5. **Run Type-Check & Automated Tests**
    ```bash
    npm run type-check
    npm test
    ```
+6. **Check the live server's security rules** (two demo student accounts)
+   ```bash
+   node scripts/security-check.mjs STUDENT_A_EMAIL STUDENT_A_PASSWORD STUDENT_B_EMAIL STUDENT_B_PASSWORD
+   ```
+7. **Build the APK**
+   ```bash
+   eas build -p android --profile preview
+   ```
 
 ---
 
 ## Functionality Log (Demo Video Timestamps)
-*(Timestamps to be finalized after Turn 6 APK verification & demo recording)*
+*(Danica fills in the times after the final video is edited. Format: minutes:seconds.)*
 
-| Feature / Requirement | Status | Demo Video Timestamp |
-| :--- | :---: | :---: |
-| Student & Admin Login (plus invalid login error handling) | Verified | `TBD (00:00)` |
-| Create Reservation & Validation (opening hours / slot check) | Verified | `TBD (00:00)` |
-| Pricing Rules (grace period, late fee, overnight fee, fee cap) | Verified | `TBD (00:00)` |
-| Persistence (closing & reopening app retains reservation) | Verified | `TBD (00:00)` |
-| Device Feature & Permission Denied Handling | Verified | `TBD (00:00)` |
-| Consistent Data Across Home, Reserve, My QR, and History | Verified | `TBD (00:00)` |
-| Admin Features & Access Protection | Verified | `TBD (00:00)` |
-| Navigation, Back Button & Logout Behavior | Verified | `TBD (00:00)` |
+| Functionality | Shown at | Presented by |
+| :--- | :---: | :--- |
+| Clean start: app icon & splash screen (installed APK) | __:__ | Juvelyn |
+| Log in with a wrong password (error message) | __:__ | Juvelyn |
+| Sign up & form validation | __:__ | Juvelyn |
+| Pricing & locker rules | __:__ | Juvelyn |
+| Data saved to the backend (close & reopen) | __:__ | Juvelyn |
+| Error state & retry (airplane mode) | __:__ | Juvelyn |
+| Home & loading state | __:__ | Maira |
+| History empty state | __:__ | Maira |
+| Reserve a locker | __:__ | Maira |
+| Device feature: notifications, permission allowed | __:__ | Maira |
+| Shared state across Home, My QR & History | __:__ | Maira |
+| Navigation & going back | __:__ | Maira |
+| Reminder notification arrives | __:__ | Maira |
+| Device feature: notifications, permission denied | __:__ | Maira |
+| Log out | __:__ | Maira |
+| Admin overview & reservations | __:__ | Eric |
+| Admin lockers & students (block / unblock) | __:__ | Eric |
+| Admin export & master QR | __:__ | Eric |
+| Type check | __:__ | Eric |
+| Performance before & after | __:__ | Eric |
+| Automated tests | __:__ | Danica |
+| EAS build page | __:__ | Danica |
+| GitHub commits & contributors | __:__ | Danica |
+| README, DECISIONS.md & SECURITY.md | __:__ | Danica |
 
 ---
 
 ## Task Records & Team Contribution Report
 
-| Member | Assigned Turn & Tasks | Key Deliverables Completed | Branch / PR |
-| :--- | :--- | :--- | :--- |
-| **Juvelyn** | Turn 1: Tasks 1, 2 & Initial EAS APK | Backend & DB verification, pricing rules alignment, session/auth testing, `API_CONTRACT.md` | `main` / Turn 1 branch |
-| **[Turn 2 Member Name]** | Turn 2: Tasks 6 & 9 | Device feature & permission handling, screen data consistency (Home/Reserve/QR/History), navigation & logout fixes | Turn 2 branch |
-| **Eric** | Turn 3: Tasks 4 & 10 (+ Turn 6 APK) | TypeScript config & core types (`type-check`), list performance optimization with before/after evidence | Turn 3 branch |
-| **Danica** | Turn 4: Tasks 3 & 8 (+ Turn 6 Docs) | Jest + RNTL test suite (`npm test`), `DECISIONS.md`, `README.md`, task records & functionality log | `turn4-danica-testing-docs` |
-| **All Members** | Turn 5: Tasks 7 & 11 | Security & credential audit, role/ownership isolation check, branch-based GitHub contributions & reviews | Individual branches |
+| Member | GitHub | Turn & tasks | What they delivered | Branch / PR |
+| :--- | :--- | :--- | :--- | :--- |
+| **Juvelyn Virtudes** | `juvycodes` | Turn 1: Tasks 1 & 2 (+ first APK) | Real server connection, backend login and reservation checks, pricing rules (15-min grace, ₱5/late hour, ₱50 cap, 7 AM–9 PM), block-student API, rewritten `API_CONTRACT.md`, first EAS APK | `juvelyn-backend` → PR #1 |
+| **Maira Lorraine Domaog** | `maicode10` / Maira Lorraine Domaog | Turn 2: Tasks 6 & 9 | Notification reminders (device feature) with permission allowed/denied handling, shared `ReservationContext` for Home, Reserve, My QR & History, navigation/back/logout check, removed unused screen | `ui-navigation` → PR #2 |
+| **Eric John Elcamel** | Eric John Elcamel | Turn 3: Tasks 4 & 10 (+ Turn 6 APK check) | TypeScript setup, core types and `type-check` script, list performance optimization with before/after evidence | `feat/eric-typescript-performance` → PR #3 |
+| **Danica Almonia** | `Danica-1011` | Turn 4: Tasks 3 & 8 (+ Turn 6 docs) | `jest-expo` + React Native Testing Library tests and `npm test`, `DECISIONS.md`, README, task records, functionality log | `turn4-danica-testing-docs` → PR #4 |
+| **All members** | — | Turn 5: Tasks 7 & 11 | Security review (`SECURITY.md`), admin QR moved out of the code, auto log-out on expired login, server access checks (`scripts/security-check.mjs`), repo clean-up | `turn5-6-security-apk` → PR #5 |
+| **Danica & Eric** | — | Turn 6: Task 5 | APK rebuilt from the final `main` and checked on a phone (`APK_VERIFICATION.md`), video timestamps filled in | PR #6 (docs) |

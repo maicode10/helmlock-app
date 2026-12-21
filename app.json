@@ -27,6 +27,15 @@
       "expo-status-bar",
       "expo-font",
       [
+        "expo-splash-screen",
+        {
+          "image": "./assets/logo.png",
+          "imageWidth": 240,
+          "resizeMode": "contain",
+          "backgroundColor": "#030303"
+        }
+      ],
+      [
         "expo-notifications",
         {
           "icon": "./assets/helmlock-launcher-mono.png",
