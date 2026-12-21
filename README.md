@@ -13,11 +13,19 @@ HelmLock is a React Native (Expo) mobile application that allows students to res
 - **Build Tool:** Expo Application Services (EAS Build)
 
 ## Screenshots
-| Login | Home & Reserve | My QR | History & Admin |
+| Welcome | Log In | Sign Up | Home |
 | :---: | :---: | :---: | :---: |
-| ![Login](./assets/screenshots/login.png) | ![Reserve](./assets/screenshots/reserve.png) | ![QR](./assets/screenshots/qr.png) | ![History](./assets/screenshots/history.png) |
+| ![Welcome](./assets/screenshots/welcome.png) | ![Log In](./assets/screenshots/login.png) | ![Sign Up](./assets/screenshots/signup.png) | ![Home](./assets/screenshots/home.png) |
 
-*(Add actual screenshots into `assets/screenshots/` or update paths before final submission.)*
+| Reserve | My QR | Remind me (notifications) | History |
+| :---: | :---: | :---: | :---: |
+| ![Reserve](./assets/screenshots/reserve.png) | ![My QR](./assets/screenshots/qr.png) | ![Remind me](./assets/screenshots/remind.png) | ![History](./assets/screenshots/history.png) |
+
+| Admin Overview | Admin Lockers | Admin Export | Admin QR |
+| :---: | :---: | :---: | :---: |
+| ![Admin Overview](./assets/screenshots/admin-overview.png) | ![Admin Lockers](./assets/screenshots/admin-lockers.png) | ![Admin Export](./assets/screenshots/admin-export.png) | ![Admin QR](./assets/screenshots/admin-qr.png) |
+
+*Taken from the final APK on an Android phone. Screens with students' real names, emails or phone numbers are left out on purpose.*
 
 ## Setup & Installation
 1. **Clone the repository**
