@@ -82,7 +82,7 @@ HelmLock is a React Native (Expo) mobile application that allows students to res
 | Reminder notification arrives | __:__ | Maira |
 | Device feature: notifications, permission denied | __:__ | Maira |
 | Log out | __:__ | Maira |
-| Smart locker demo: ₱5 coins, IN QR store, OUT QR retrieve | __:__ | Maira |
+| Smart locker demo: ₱5 coins, IN QR store, OUT QR retrieve | __:__ | Eric |
 | Admin overview & recent activity | __:__ | Eric |
 | Admin reservations (data shared through the backend) | __:__ | Eric |
 | Admin lockers & students (block / unblock) | __:__ | Eric |
