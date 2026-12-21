@@ -62,10 +62,11 @@ HelmLock is a React Native (Expo) mobile application that allows students to res
 ---
 
 ## Functionality Log (Demo Video Timestamps)
-*(Danica fills in the times after the final video is edited. Format: minutes:seconds.)*
+*(Fill in the times after the final video is edited. Format: minutes:seconds.)*
 
 | Functionality | Shown at | Presented by |
 | :--- | :---: | :--- |
+| Introduction: team, app and problem | 00:00 | All members |
 | Clean start: app icon & splash screen (installed APK) | __:__ | Juvelyn |
 | Log in with a wrong password (error message) | __:__ | Juvelyn |
 | Sign up & form validation | __:__ | Juvelyn |
@@ -81,15 +82,18 @@ HelmLock is a React Native (Expo) mobile application that allows students to res
 | Reminder notification arrives | __:__ | Maira |
 | Device feature: notifications, permission denied | __:__ | Maira |
 | Log out | __:__ | Maira |
-| Admin overview & reservations | __:__ | Eric |
+| Smart locker demo: ₱5 coins, IN QR store, OUT QR retrieve | __:__ | Maira |
+| Admin overview & recent activity | __:__ | Eric |
+| Admin reservations (data shared through the backend) | __:__ | Eric |
 | Admin lockers & students (block / unblock) | __:__ | Eric |
 | Admin export & master QR | __:__ | Eric |
-| Type check | __:__ | Eric |
+| TypeScript type check | __:__ | Eric |
 | Performance before & after | __:__ | Eric |
 | Automated tests | __:__ | Danica |
 | EAS build page | __:__ | Danica |
 | GitHub commits & contributors | __:__ | Danica |
-| README, DECISIONS.md & SECURITY.md | __:__ | Danica |
+| README & DECISIONS.md | __:__ | Danica |
+| Limitations & closing | __:__ | Danica |
 
 ---
 
@@ -99,7 +103,7 @@ HelmLock is a React Native (Expo) mobile application that allows students to res
 | :--- | :--- | :--- | :--- | :--- |
 | **Juvelyn Virtudes** | `juvycodes` | Turn 1: Tasks 1 & 2 (+ first APK) | Real server connection, backend login and reservation checks, pricing rules (15-min grace, ₱5/late hour, ₱50 cap, 7 AM–9 PM), block-student API, rewritten `API_CONTRACT.md`, first EAS APK | `juvelyn-backend` → PR #1 |
 | **Maira Lorraine Domaog** | `maicode10` / Maira Lorraine Domaog | Turn 2: Tasks 6 & 9 | Notification reminders (device feature) with permission allowed/denied handling, shared `ReservationContext` for Home, Reserve, My QR & History, navigation/back/logout check, removed unused screen | `ui-navigation` → PR #2 |
-| **Eric John Elcamel** | Eric John Elcamel | Turn 3: Tasks 4 & 10 (+ Turn 6 APK check) | TypeScript setup, core types and `type-check` script, list performance optimization with before/after evidence | `feat/eric-typescript-performance` → PR #3 |
-| **Danica Almonia** | `Danica-1011` | Turn 4: Tasks 3 & 8 (+ Turn 6 docs) | `jest-expo` + React Native Testing Library tests and `npm test`, `DECISIONS.md`, README, task records, functionality log | `turn4-danica-testing-docs` → PR #4 |
+| **Eric John Elcamel** | Eric John Elcamel | Turn 3: Tasks 4 & 10 | TypeScript setup, core types and `type-check` script, list performance optimization with before/after evidence | `feat/eric-typescript-performance` → PR #3 |
+| **Danica Almonia** | `Danica-1011` | Turn 4: Tasks 3 & 8 | `jest-expo` + React Native Testing Library tests and `npm test`, `DECISIONS.md`, README, task records, functionality log | `turn4-danica-testing-docs` → PR #4 |
 | **All members** | — | Turn 5: Tasks 7 & 11 | Security review (`SECURITY.md`), admin QR moved out of the code, auto log-out on expired login, server access checks (`scripts/security-check.mjs`), repo clean-up | `turn5-6-security-apk` → PR #5 |
-| **Danica & Eric** | — | Turn 6: Task 5 | APK rebuilt from the final `main` and checked on a phone (`APK_VERIFICATION.md`), video timestamps filled in | PR #6 (docs) |
+| **Maira Lorraine Domaog** | `maicode10` / Maira Lorraine Domaog | Turn 6: Task 5 | Final APK rebuilt with EAS from the final `main` and checked on a phone (`APK_VERIFICATION.md`), performance before/after evidence, README screenshots, video timestamps | PR #6 (performance) + commits on `main` |
