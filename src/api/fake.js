@@ -243,6 +243,9 @@ export function setToken(token) {
   currentUserId = token && token.startsWith('fake-token-') ? Number(token.replace('fake-token-', '')) : null;
 }
 
+// Same as real.js. The fake backend never expires a login, so nothing calls it.
+export function setOnUnauthorized() {}
+
 // ---------------------------------------------------------------------------
 // Auth
 // ---------------------------------------------------------------------------

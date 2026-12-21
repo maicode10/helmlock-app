@@ -1,5 +1,6 @@
 // Keeps track of who is logged in, and remembers the login after the app closes.
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { Alert } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import api from '../api';
 
@@ -27,6 +28,20 @@ async function readToken() {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(true); // true while checking for a saved login
+  const userRef = useRef(null);
+  userRef.current = user;
+
+  // The server said the login expired: forget it on the phone and go back to the Welcome screen
+  useEffect(() => {
+    api.setOnUnauthorized(async () => {
+      const wasLoggedIn = !!userRef.current;
+      api.setToken(null);
+      await saveToken(null);
+      setUser(null);
+      if (wasLoggedIn) Alert.alert('Session expired', 'Your login has expired. Please log in again.');
+    });
+    return () => api.setOnUnauthorized(null);
+  }, []);
 
   // When the app opens: log back in with the saved token
   useEffect(() => {

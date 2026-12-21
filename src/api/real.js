@@ -1,17 +1,23 @@
 // REAL BACKEND
-// Talks to the Laravel API. Every function has the same name and result shape as fake.js,
+// Talks to the HelmLock server (Node.js + Express on Render). Every function has the same name and result shape as fake.js,
 // so the screens don't change. The full list of endpoints is in API_CONTRACT.md.
 
 import { ApiError } from './errors';
 import { API_URL } from '../config';
 
 let token = null;
+let onUnauthorized = null;
 
 export function setToken(value) {
   token = value;
 }
 
-// One request to the backend, with the login token and a 15-second time limit
+// Called when the server says the login is no longer valid (expired, logged out elsewhere, or deleted)
+export function setOnUnauthorized(fn) {
+  onUnauthorized = fn;
+}
+
+// One request to the backend, with the login token and a 60-second time limit (the free server can be asleep)
 async function request(method, path, body) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 60000);
@@ -42,7 +48,11 @@ async function request(method, path, body) {
   }
 
   if (!res.ok) {
-    if (res.status === 401) throw new ApiError('Please log in again.', {}, 401);
+    if (res.status === 401) {
+      // Only a request made while logged in means the session ended (a wrong password is 422, not 401)
+      if (token && onUnauthorized) onUnauthorized();
+      throw new ApiError('Your login has expired. Please log in again.', {}, 401);
+    }
     if (res.status === 429) throw new ApiError('Too many tries. Please wait a minute and try again.', {}, 429);
     throw new ApiError(data.message || 'Something went wrong. Please try again.', data.errors || {}, res.status);
   }

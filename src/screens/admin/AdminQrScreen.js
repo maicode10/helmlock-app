@@ -1,5 +1,9 @@
 // Admin master QR: scan it at any locker to open the door with no coins.
 // The same text must be in the locker code (ADMIN_QR in helmlock_locker.ino).
+//
+// SECURITY: the value is NOT written in this file, because the repository is public.
+// It comes from EXPO_PUBLIC_ADMIN_QR: a .env file on your laptop (never committed)
+// and an EAS environment variable for the APK. See SECURITY.md.
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import Screen from '../../components/Screen';
@@ -10,8 +14,8 @@ import Notice from '../../components/Notice';
 import QrCard from '../../components/QrCard';
 import { colors } from '../../theme';
 
-// Keep this secret. If it leaks, change it here AND in the locker code.
-const ADMIN_QR = 'HLADMIN-3F7E0A22239A6B05E01EF47E';
+// Keep this secret. If it leaks, change it in .env, in EAS, AND in the locker code.
+const ADMIN_QR = (process.env.EXPO_PUBLIC_ADMIN_QR || '').trim();
 
 // The QR hides itself after this many seconds, so it isn't left on screen
 const SHOW_SECONDS = 60;
@@ -35,7 +39,12 @@ export default function AdminQrScreen() {
       </Notice>
 
       <Card style={styles.card}>
-        {showing ? (
+        {!ADMIN_QR ? (
+          <>
+            <Text style={styles.title}>Admin QR not set up</Text>
+            <Text style={styles.text}>This build has no admin QR. Add EXPO_PUBLIC_ADMIN_QR to the .env file (or the EAS environment for the APK), then restart the app.</Text>
+          </>
+        ) : showing ? (
           <>
             <QrCard value={ADMIN_QR} label="ADMIN · OPENS ANY LOCKER" />
             <Text style={styles.timer}>Hides in {secondsLeft}s</Text>

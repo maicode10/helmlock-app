@@ -26,3 +26,12 @@
   2. **UI component (`__test__/LateNotice.test.js`):** Conditional grace-period countdown warnings vs. late-fee and overnight danger notices.
   3. **Screen flows (`__test__/LoginAndReserve.test.js`):** Empty/invalid login error handling on `LoginScreen` and closed-hours, single-active-reservation, and locker-conflict validation on `ReserveScreen`.
 - **Reason:** Verifies core financial rules, reservation constraints, and authentication error handling automatically before building the final APK.
+
+## 7. Secrets Stay Out of the Public Repository (Turn 5)
+- **Decision:** The admin master QR is read from `EXPO_PUBLIC_ADMIN_QR` (a local `.env` and an EAS environment variable) instead of being written in `AdminQrScreen.js`. Server keys, the database URL, the locker key and the WiFi password stay on Render and in the locker firmware only.
+- **Reason:** The repository is public. Anyone who could read the old code could make the QR and open every locker. Because the old value is still in the Git history, a new value is used in `.env`, EAS and the locker firmware. The remaining risk (the value is inside the APK) is listed in `SECURITY.md`, with the fix of having the server send it only to admins.
+
+## 8. Expired Logins Sign the User Out (Turn 5)
+- **Decision:** When a request made while logged in gets `401`, `real.js` calls a handler that `AuthContext` registers, which clears the saved token and returns to the Welcome screen with a "Session expired" message.
+- **Reason:** Before, an expired token left the user on screens where every request failed. Only logged-in requests trigger it, so a failed login (`422`) never signs anyone out.
+
