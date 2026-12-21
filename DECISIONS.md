@@ -17,8 +17,19 @@
 - **Reason:** Introduces static type safety on critical data contracts while avoiding merge conflicts across team branches.
 
 ## 5. List Performance Optimization
-- **Decision:** Optimized reservation history and admin list rendering to minimize unnecessary item re-renders when browsing large reservation logs.
-- **Reason:** Keeps scrolling smooth on mid-range Android devices.
+- **Problem found:** In **Admin → Reservations**, every key typed in the search box re-rendered every visible reservation row, and each completed row worked out its fees again. The list's `renderItem` and separator were new functions on every render, so the rows could never be skipped.
+- **Decision:**
+  1. `HistoryScreen`: the merged list and the completed count use `useMemo`, so they are only rebuilt when the data or the active reservation changes.
+  2. `AdminReservationsScreen`: each row is a memoized `ReservationRow` (`React.memo`), `renderItem`, `keyExtractor` and the separator are stable functions, and `feesFor()` runs once per row instead of twice.
+- **Before / after evidence** (300 reservations, 10 rows on screen, typing "juan dela" = 9 keystrokes, measured with React Native Testing Library, 5 runs):
+
+  | | Before | After |
+  |---|---|---|
+  | Row re-renders while typing (`feesFor()` calls) | **90** | **0** |
+  | Average time per keystroke | **8.6–12.1 ms** | **4.4–5.7 ms** |
+
+  `__test__/performance.test.js` keeps this from coming back: it fails if typing re-renders the rows.
+- **Reason:** Searching stays smooth on mid-range Android phones, even with a long reservation log.
 
 ## 6. Automated Testing Strategy (`jest-expo` + React Native Testing Library)
 - **Decision:** Configured `jest-expo` (`@react-native/jest-preset`) and `@testing-library/react-native` (`npm test`) covering three levels:

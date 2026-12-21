@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Backdrop from '../../components/Backdrop';
@@ -13,6 +13,33 @@ import api from '../../api';
 import { formatDay, formatTime, plural } from '../../utils/format';
 import { feesFor, peso } from '../../utils/pricing';
 import { colors, radius } from '../../theme';
+
+// PERFORMANCE: each row is memoized and the list callbacks never change,
+// so typing in the search box (one re-render per key) no longer re-renders every visible row.
+// Before/after numbers are in DECISIONS.md, section 5.
+const ReservationRow = memo(function ReservationRow({ r }) {
+  const fees = r.status === 'completed' ? feesFor(r) : null; // worked out once per row
+  return (
+    <View style={styles.row}>
+      <View style={styles.badge}>
+        <Text style={styles.badgeText}>{r.locker.number}</Text>
+      </View>
+      <View style={styles.flex}>
+        <Text style={styles.name}>{r.user.name}</Text>
+        <Text style={styles.small}>{r.user.email}</Text>
+        <Text style={styles.small}>
+          {formatDay(r.start_time)} · {formatTime(r.start_time)} – {formatTime(r.end_time)}
+          {fees ? ` · ${peso(fees.total)}${fees.late_fee ? ' (late)' : ''}` : ''}
+        </Text>
+      </View>
+      <StatusPill status={r.is_late ? 'late' : r.status} />
+    </View>
+  );
+});
+
+const renderRow = ({ item }) => <ReservationRow r={item} />;
+const keyOf = (r) => String(r.id);
+const Separator = () => <View style={styles.sep} />;
 
 const FILTERS = [
   ['', 'All'],
@@ -43,7 +70,7 @@ export default function AdminReservationsScreen() {
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
         <FlatList
           data={loading || error ? [] : list}
-          keyExtractor={(r) => String(r.id)}
+          keyExtractor={keyOf}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.brandBright} colors={[colors.brand]} />}
@@ -60,26 +87,8 @@ export default function AdminReservationsScreen() {
             </View>
           }
           ListEmptyComponent={loading || error ? <Loading error={error} onRetry={reload} /> : <EmptyState icon="search-outline" title="No reservations found" text="Try another search or filter." />}
-          ItemSeparatorComponent={() => <View style={styles.sep} />}
-          renderItem={({ item: r }) => (
-            <View style={styles.row}>
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{r.locker.number}</Text>
-              </View>
-              <View style={styles.flex}>
-                <Text style={styles.name}>{r.user.name}</Text>
-                <Text style={styles.small}>{r.user.email}</Text>
-                <Text style={styles.small}>
-                  {formatDay(r.start_time)} · {formatTime(r.start_time)} – {formatTime(r.end_time)}
-                  {r.status === 'completed' ? (() => {
-  const fees = feesFor(r);
-  return ` · ${peso(fees.total)}${fees.late_fee ? ' (late)' : ''}`;
-})() : ''}
-                </Text>
-              </View>
-              <StatusPill status={r.is_late ? 'late' : r.status} />
-            </View>
-          )}
+          ItemSeparatorComponent={Separator}
+          renderItem={renderRow}
         />
       </SafeAreaView>
     </View>
